@@ -12,7 +12,7 @@ dotnet build src\Cli -c Release
 dotnet run --project src\Cli -- help      # příkazová řádka
 dotnet run --project src\Gui              # okno (GUI)
 ```
-Volitelně `dotnet publish src\Gui -c Release -o publish` vytvoří složku s `filesorter-gui.exe` (podobně `src\Cli` pro `filesorter.exe`).
+Samostatné `filesorter-gui.exe` (jeden soubor, nepotřebuje .NET, jde přesouvat kam chceš) vytvoří `.\build-exe.ps1` – výsledek je v `publish\`.
 
 ## GUI
 Vlevo seznam tagů (filtr, víc tagů přes Ctrl, přepínač AND/OR), vpravo přehled souborů s tagy. Nahoře: políčko **Tag**, přidání souborů/složky s tímto tagem (jde i přetáhnout soubory do okna), přidat/odebrat tag vybraným řádkům, **Otevřít** (i dvojklik), **Otevřít umístění** (Průzkumník) a vytvoření složek podle tagů. Chybějící originály jsou šedě. GUI i příkazová řádka sdílí stejnou databázi.
