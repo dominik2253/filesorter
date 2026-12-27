@@ -31,6 +31,7 @@ public class MainForm : Form
         AllowDrop = true; // soubory lze přetáhnout do okna
 
         BuildLayout();
+        Theme.Load();
         Refresh_();
         _files.LargeImageList = _thumbs;
         _files.View = View.LargeIcon; // výchozí je mřížka
@@ -42,6 +43,7 @@ public class MainForm : Form
         DragEnter += (_, e) => e.Effect = e.Data!.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
         DragDrop += (_, e) => AddPaths((string[])e.Data!.GetData(DataFormats.FileDrop)!);
         FormClosed += (_, _) => _db.Dispose();
+        Shown += (_, _) => Theme.Apply(this);
     }
 
     // ---------- vzhled ----------
@@ -62,6 +64,7 @@ public class MainForm : Form
         _modeBox.SelectedIndex = 0;
         bar.Controls.Add(_modeBox);
         bar.Controls.Add(MakeButton("Vytvořit složky podle tagů…", BuildView));
+        bar.Controls.Add(MakeButton("Tmavý/světlý režim", () => Theme.Toggle(this)));
 
         // levý panel: seznam tagů + přepínač AND/OR
         var left = new Panel { Dock = DockStyle.Left, Width = 230, Padding = new Padding(6) };
@@ -145,7 +148,7 @@ public class MainForm : Form
         foreach (var (path, tags) in rows)
         {
             var item = new ListViewItem(new[] { Path.GetFileName(path), string.Join(", ", tags), path }) { Tag = path };
-            if (!File.Exists(path) && !Directory.Exists(path)) item.ForeColor = Color.Gray; // chybějící originál
+            if (!File.Exists(path) && !Directory.Exists(path)) item.ForeColor = Theme.MissingColor; // chybějící originál
             else if (Directory.Exists(path)) item.Text = "📁 " + item.Text;
             _files.Items.Add(item);
         }
