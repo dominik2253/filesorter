@@ -168,11 +168,27 @@ public class MainForm : Form
             var path = (string)item.Tag!;
             if (!_thumbs.Images.ContainsKey(path)) // ImageList slouží zároveň jako mezipaměť
             {
-                using var bmp = await Task.Run(() => ThumbnailProvider.Get(path, 128));
+                using var bmp = await Task.Run(() => ToSquare(ThumbnailProvider.Get(path, 256), 128));
                 if (bmp == null || version != _loadVersion) continue;
                 _thumbs.Images.Add(path, bmp); // ImageList si obrázek zkopíruje
             }
             item.ImageKey = path;
+        }
+    }
+
+    // Ořízne obrázek na čtverec (výřez ze středu) a zmenší na size x size, aby se nedeformoval.
+    private static Bitmap? ToSquare(Bitmap? src, int size)
+    {
+        if (src == null) return null;
+        using (src)
+        {
+            int side = Math.Min(src.Width, src.Height);
+            var crop = new Rectangle((src.Width - side) / 2, (src.Height - side) / 2, side, side);
+            var result = new Bitmap(size, size);
+            using var g = Graphics.FromImage(result);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(src, new Rectangle(0, 0, size, size), crop, GraphicsUnit.Pixel);
+            return result;
         }
     }
 
